@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="برنامه من">
+  <title>برنامه‌ریزی زندگی من</title>
+
+  <!-- فونت فارسی وزیرمتن -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --shift: #f59e0b;
+      --study: #8b5cf6;
+      --workout: #10b981;
+      --date: #ec4899;
+      --other: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 16px 90px;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .date-badge {
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    /* فرم افزودن کار جدید */
+    .add-card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input, select, button {
+      font-size: 0.95rem;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      padding: 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    button.btn-add {
+      background: var(--primary);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    button.btn-add:active {
+      transform: scale(0.98);
+    }
+
+    /* فیلترها */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-btn {
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* لیست کارها */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-right: 5px solid var(--other);
+      transition: opacity 0.2s;
+    }
+
+    .task-item.done {
+      opacity: 0.5;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-item[data-cat="shift"] { border-right-color: var(--shift); }
+    .task-item[data-cat="study"] { border-right-color: var(--study); }
+    .task-item[data-cat="workout"] { border-right-color: var(--workout); }
+    .task-item[data-cat="date"] { border-right-color: var(--date); }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .task-item.done .checkbox {
+      background: var(--workout);
+      border-color: var(--workout);
+    }
+
+    .task-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .task-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      font-size: 1.1rem;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>برنامه زندگی من</h1>
+    <div class="date-badge" id="todayDate">امروز</div>
+  </header>
+
+  <!-- فرم اضافه کردن برنامه -->
+  <div class="add-card">
+    <form id="taskForm" class="input-group">
+      <input type="text" id="taskTitle" placeholder="عنوان (مثلاً: شیفت عصر، تمرین پا، دیت)" required>
+      <div class="row">
+        <select id="taskCategory">
+          <option value="shift">💼 شیفت کاری</option>
+          <option value="study">📚 درس خوندن</option>
+          <option value="workout">🏋️ ورزش</option>
+          <option value="date">❤️ دیت / تفریح</option>
+          <option value="other">📌 سایر</option>
+        </select>
+        <input type="time" id="taskTime" required>
+      </div>
+      <button type="submit" class="btn-add">+ اضافه کردن به برنامه</button>
+    </form>
+  </div>
+
+  <!-- دکمه‌های فیلتر -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">همه</button>
+    <button class="filter-btn" data-filter="shift">💼 شیفت</button>
+    <button class="filter-btn" data-filter="study">📚 درس</button>
+    <button class="filter-btn" data-filter="workout">🏋️ ورزش</button>
+    <button class="filter-btn" data-filter="date">❤️ دیت</button>
+    <button class="filter-btn" data-filter="other">📌 سایر</button>
+  </div>
+
+  <!-- لیست برنامه‌ها -->
+  <div class="task-list" id="taskList"></div>
+
+  <script>
+    const categoryNames = {
+      shift: 'شیفت کاری',
+      study: 'درس خوندن',
+      workout: 'ورزش',
+      date: 'دیت / تفریح',
+      other: 'سایر'
+    };
+
+    // نمایش تاریخ امروز به شمسی
+    const todayEl = document.getElementById('todayDate');
+    todayEl.textContent = new Intl.DateTimeFormat('fa-IR', {
+      weekday: 'short', day: 'numeric', month: 'long'
+    }).format(new Date());
+
+    // دریافت اطلاعات از حافظه گوشی
+    let tasks = JSON.parse(localStorage.getItem('myLifeTasks')) || [];
+    let currentFilter = 'all';
+
+    const form = document.getElementById('taskForm');
+    const listEl = document.getElementById('taskList');
+
+    function saveTasks() {
+      localStorage.setItem('myLifeTasks', JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      listEl.innerHTML = '';
+
+      // مرتب‌سازی بر اساس ساعت
+      const sorted = [...tasks].sort((a, b) => a.time.localeCompare(b.time));
+      const filtered = currentFilter === 'all'
+        ? sorted
+        : sorted.filter(t => t.category === currentFilter);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">هیچ برنامه‌ای برای نمایش نیست.</div>';
+        return;
+      }
+
+      filtered.forEach(task => {
+        const div = document.createElement('div');
+        div.className = `task-item ${task.done ? 'done' : ''}`;
+        div.dataset.cat = task.category;
+
+        div.innerHTML = `
+          <div class="task-left" onclick="toggleTask(${task.id})">
+            <div class="checkbox">${task.done ? '✓' : ''}</div>
+            <div class="task-info">
+              <span class="task-title">${escapeHtml(task.title)}</span>
+              <span class="task-meta">⏰ ${task.time} • ${categoryNames[task.category]}</span>
+            </div>
+          </div>
+          <button class="btn-delete" onclick="deleteTask(${task.id})" title="حذف">✕</button>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('taskTitle').value.trim();
+      const category = document.getElementById('taskCategory').value;
+      const time = document.getElementById('taskTime').value;
+
+      if (!title || !time) return;
+
+      tasks.push({
+        id: Date.now(),
+        title,
+        category,
+        time,
+        done: false
+      });
+
+      saveTasks();
+      renderTasks();
+      form.reset();
+    });
+
+    window.toggleTask = function(id) {
+      const task = tasks.find(t => t.id === id);
+      if (task) {
+        task.done = !task.done;
+        saveTasks();
+        renderTasks();
+      }
+    };
+
+    window.deleteTask = function(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+    };
+
+    // تغییر فیلتر
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderTasks();
+      });
+    });
+
+    // نمایش اولیه
+    renderTasks();
+  </script>
+</body>
+</html>
